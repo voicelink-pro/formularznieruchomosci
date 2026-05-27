@@ -1,0 +1,1048 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI dla Twojej Agencji Nieruchomości — Wdrożenie pilotażowe</title>
+<meta name="description" content="Automatyzujemy obsługę leadów, follow-upy i CRM dla biur nieruchomości. Pierwsze wdrożenie w branży po kosztach produkcyjnych.">
+
+<!-- EmailJS SDK v4 -->
+<script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+
+<style>
+  :root {
+    --bg: #000000;
+    --surface: #0a0a0a;
+    --surface-2: #111113;
+    --surface-3: #17171a;
+    --border: rgba(255,255,255,0.08);
+    --border-strong: rgba(255,255,255,0.14);
+    --text: #f5f5f7;
+    --text-dim: #a1a1a6;
+    --text-muted: #6e6e73;
+
+    --blue: #0a84ff;
+    --indigo: #5e5ce6;
+    --purple: #bf5af2;
+    --pink: #ff375f;
+    --orange: #ff9f0a;
+    --yellow: #ffd60a;
+    --green: #30d158;
+    --teal: #64d2ff;
+
+    --grad-1: linear-gradient(135deg, #0a84ff 0%, #bf5af2 100%);
+    --grad-2: linear-gradient(135deg, #ff375f 0%, #ff9f0a 100%);
+    --grad-3: linear-gradient(135deg, #30d158 0%, #64d2ff 100%);
+    --grad-4: linear-gradient(135deg, #bf5af2 0%, #ff375f 100%);
+    --grad-5: linear-gradient(135deg, #64d2ff 0%, #5e5ce6 100%);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", "Helvetica Neue", Arial, sans-serif;
+    font-weight: 400;
+    letter-spacing: -0.011em;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    min-height: 100vh;
+    overflow-x: hidden;
+    position: relative;
+  }
+
+  /* Background ambient orbs */
+  body::before {
+    content: "";
+    position: fixed;
+    top: -200px; right: -200px;
+    width: 600px; height: 600px;
+    background: radial-gradient(circle, rgba(10,132,255,0.18), transparent 60%);
+    filter: blur(60px);
+    pointer-events: none;
+    z-index: 0;
+  }
+  body::after {
+    content: "";
+    position: fixed;
+    bottom: -300px; left: -250px;
+    width: 700px; height: 700px;
+    background: radial-gradient(circle, rgba(191,90,242,0.16), transparent 60%);
+    filter: blur(80px);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 24px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* ---------- NAV ---------- */
+  nav {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    background: rgba(0,0,0,0.6);
+    border-bottom: 1px solid var(--border);
+  }
+  .nav-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 24px;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+  .nav-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .nav-brand img { height: 32px; border-radius: 6px; }
+  .nav-brand span {
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+  .nav-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 20px;
+    border-radius: 999px;
+    background: var(--grad-1);
+    color: white;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    box-shadow: 0 8px 24px rgba(10,132,255,0.3);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .nav-cta:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 12px 32px rgba(10,132,255,0.4);
+  }
+
+  /* ---------- HERO ---------- */
+  .hero {
+    padding: 80px 0 60px;
+    position: relative;
+  }
+  .hero-grid {
+    display: grid;
+    grid-template-columns: 1.1fr 1fr;
+    gap: 60px;
+    align-items: center;
+  }
+
+  .eyebrow {
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 18px;
+  }
+  .eyebrow.accent { color: var(--blue); }
+  .eyebrow.pink { color: var(--pink); }
+  .eyebrow.green { color: var(--green); }
+  .eyebrow.purple { color: var(--purple); }
+  .eyebrow.orange { color: var(--orange); }
+
+  .grad-text {
+    background: var(--grad-1);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: transparent;
+  }
+  .grad-text-2 {
+    background: var(--grad-2);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .grad-text-3 {
+    background: var(--grad-3);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  h1.hero-title {
+    font-size: 64px;
+    line-height: 1.04;
+    font-weight: 700;
+    letter-spacing: -0.035em;
+    margin-bottom: 22px;
+  }
+
+  .lead {
+    font-size: 18px;
+    line-height: 1.5;
+    color: var(--text-dim);
+    letter-spacing: -0.012em;
+    margin-bottom: 28px;
+  }
+  .lead strong { color: var(--text); font-weight: 600; }
+
+  .free-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 18px;
+    border-radius: 999px;
+    background: linear-gradient(135deg, rgba(48,209,88,0.15), rgba(100,210,255,0.10));
+    border: 1px solid rgba(48,209,88,0.3);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--green);
+    margin-bottom: 24px;
+  }
+
+  .pills {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 12px;
+  }
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 14px;
+    border-radius: 999px;
+    background: rgba(255,255,255,0.06);
+    border: 1px solid var(--border);
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text);
+  }
+  .pill .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--blue); }
+  .pill.pink .dot { background: var(--pink); }
+  .pill.green .dot { background: var(--green); }
+  .pill.purple .dot { background: var(--purple); }
+  .pill.orange .dot { background: var(--orange); }
+
+  /* ---------- FORM CARD ---------- */
+  .form-card {
+    background: linear-gradient(180deg, rgba(255,255,255,0.05), rgba(255,255,255,0.015));
+    border: 1px solid var(--border-strong);
+    border-radius: 24px;
+    padding: 34px 32px;
+    box-shadow: 0 30px 80px rgba(0,0,0,0.4);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+  }
+  .form-card h3 {
+    font-size: 24px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    margin-bottom: 6px;
+  }
+  .form-card .subtitle {
+    font-size: 13.5px;
+    color: var(--text-dim);
+    margin-bottom: 24px;
+  }
+
+  .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 14px;
+  }
+  .form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .form-group label {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-dim);
+    letter-spacing: -0.005em;
+  }
+  .form-group input {
+    width: 100%;
+    padding: 13px 16px;
+    border-radius: 12px;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-size: 14px;
+    font-family: inherit;
+    letter-spacing: -0.005em;
+    transition: border-color 0.2s ease, background 0.2s ease;
+  }
+  .form-group input:focus {
+    outline: none;
+    border-color: var(--blue);
+    background: rgba(10,132,255,0.06);
+  }
+  .form-group input::placeholder {
+    color: var(--text-muted);
+  }
+
+  .submit-btn {
+    width: 100%;
+    margin-top: 8px;
+    padding: 15px 24px;
+    border-radius: 14px;
+    border: none;
+    background: var(--grad-1);
+    color: white;
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    cursor: pointer;
+    font-family: inherit;
+    box-shadow: 0 12px 30px rgba(10,132,255,0.35);
+    transition: transform 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+  }
+  .submit-btn:hover:not(:disabled) {
+    transform: translateY(-1px);
+    box-shadow: 0 16px 40px rgba(10,132,255,0.45);
+  }
+  .submit-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+  .submit-btn .spinner {
+    width: 16px; height: 16px;
+    border: 2px solid rgba(255,255,255,0.3);
+    border-top-color: white;
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+    display: none;
+  }
+  .submit-btn.loading .spinner { display: block; }
+  .submit-btn.loading .label { opacity: 0.7; }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .form-footnote {
+    font-size: 11.5px;
+    color: var(--text-muted);
+    margin-top: 14px;
+    text-align: center;
+    line-height: 1.5;
+  }
+
+  .form-status {
+    margin-top: 14px;
+    padding: 12px 16px;
+    border-radius: 12px;
+    font-size: 13px;
+    font-weight: 500;
+    display: none;
+  }
+  .form-status.success {
+    display: block;
+    background: rgba(48,209,88,0.10);
+    border: 1px solid rgba(48,209,88,0.3);
+    color: var(--green);
+  }
+  .form-status.error {
+    display: block;
+    background: rgba(255,55,95,0.10);
+    border: 1px solid rgba(255,55,95,0.3);
+    color: var(--pink);
+  }
+
+  /* ---------- SECTIONS ---------- */
+  section.block {
+    padding: 80px 0;
+    position: relative;
+  }
+  h2.section-title {
+    font-size: 44px;
+    line-height: 1.08;
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    margin-bottom: 16px;
+  }
+  p.section-lead {
+    font-size: 17px;
+    line-height: 1.5;
+    color: var(--text-dim);
+    max-width: 640px;
+    margin-bottom: 36px;
+  }
+
+  /* PROBLEMS GRID */
+  .problems-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+  }
+  .problem {
+    background: rgba(255,255,255,0.025);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 20px 22px;
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    transition: border-color 0.2s ease, transform 0.2s ease;
+  }
+  .problem:hover {
+    border-color: var(--border-strong);
+    transform: translateY(-2px);
+  }
+  .problem .ic {
+    width: 34px; height: 34px; flex-shrink: 0;
+    border-radius: 10px;
+    background: var(--grad-2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    font-weight: 700;
+    color: white;
+  }
+  .problem p { font-size: 13.5px; color: var(--text); line-height: 1.5; }
+
+  /* STATS */
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin-top: 36px;
+  }
+  .stat {
+    padding: 24px 26px;
+    border-radius: 18px;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid var(--border);
+    text-align: center;
+  }
+  .stat .v {
+    font-size: 42px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1;
+  }
+  .stat .l {
+    font-size: 13px;
+    color: var(--text-dim);
+    margin-top: 10px;
+    line-height: 1.4;
+  }
+
+  /* SOLUTIONS */
+  .solutions-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+  }
+  .solution {
+    background: linear-gradient(180deg, rgba(255,255,255,0.04), rgba(255,255,255,0.012));
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 26px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    transition: border-color 0.2s ease, transform 0.2s ease;
+  }
+  .solution:hover {
+    border-color: var(--border-strong);
+    transform: translateY(-2px);
+  }
+  .solution .s-ic {
+    width: 44px; height: 44px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .solution h4 {
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+  }
+  .solution p {
+    font-size: 13.5px;
+    line-height: 1.5;
+    color: var(--text-dim);
+  }
+
+  /* CTA BLOCK */
+  .cta-block {
+    margin-top: 60px;
+    padding: 50px 40px;
+    border-radius: 24px;
+    background: linear-gradient(180deg, rgba(10,132,255,0.12), rgba(191,90,242,0.06));
+    border: 1px solid rgba(10,132,255,0.3);
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .cta-block::before {
+    content: "";
+    position: absolute;
+    top: -100px; right: -100px;
+    width: 300px; height: 300px;
+    background: radial-gradient(circle, rgba(10,132,255,0.2), transparent 60%);
+    filter: blur(40px);
+    pointer-events: none;
+  }
+  .cta-block h3 {
+    font-size: 32px;
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    margin-bottom: 12px;
+    position: relative;
+    z-index: 1;
+  }
+  .cta-block p {
+    font-size: 16px;
+    color: var(--text-dim);
+    max-width: 540px;
+    margin: 0 auto 24px;
+    position: relative;
+    z-index: 1;
+  }
+  .cta-block .cta-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 15px 32px;
+    border-radius: 14px;
+    background: var(--grad-1);
+    color: white;
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    text-decoration: none;
+    box-shadow: 0 14px 36px rgba(10,132,255,0.4);
+    position: relative;
+    z-index: 1;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .cta-block .cta-link:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 18px 44px rgba(10,132,255,0.5);
+  }
+
+  /* FOUNDERS */
+  .founders {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+    margin-top: 28px;
+  }
+  .founder-card {
+    padding: 26px;
+    border-radius: 20px;
+    background: linear-gradient(180deg, rgba(255,255,255,0.04), rgba(255,255,255,0.015));
+    border: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 18px;
+  }
+  .founder-card .avatar {
+    width: 72px; height: 72px;
+    border-radius: 50%;
+    background: var(--surface-3);
+    border: 2px solid var(--border-strong);
+    overflow: hidden;
+    flex-shrink: 0;
+  }
+  .founder-card .avatar img {
+    width: 100%; height: 100%;
+    object-fit: cover;
+  }
+  .founder-card .name {
+    font-size: 17px;
+    font-weight: 600;
+  }
+  .founder-card .role {
+    font-size: 11px;
+    color: var(--text-muted);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-top: 2px;
+  }
+  .founder-card .contact {
+    margin-top: 8px;
+    font-size: 13px;
+    color: var(--text-dim);
+  }
+  .founder-card .contact a {
+    color: var(--blue);
+    text-decoration: none;
+    font-size: 12.5px;
+  }
+
+  /* COUNTER */
+  .visit-counter {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 18px;
+    border-radius: 999px;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid var(--border);
+    font-size: 12px;
+    color: var(--text-dim);
+    letter-spacing: 0.02em;
+  }
+  .visit-counter .counter-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--green);
+    box-shadow: 0 0 0 0 rgba(48,209,88,0.7);
+    animation: pulse 2s infinite;
+  }
+  .visit-counter strong {
+    color: var(--text);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+  @keyframes pulse {
+    0% { box-shadow: 0 0 0 0 rgba(48,209,88,0.7); }
+    70% { box-shadow: 0 0 0 8px rgba(48,209,88,0); }
+    100% { box-shadow: 0 0 0 0 rgba(48,209,88,0); }
+  }
+
+  /* FOOTER */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 40px 0 32px;
+    margin-top: 40px;
+  }
+  .footer-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 20px;
+  }
+  .footer-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 13px;
+    color: var(--text-dim);
+  }
+  .footer-brand img { height: 24px; border-radius: 5px; }
+  .footer-copy {
+    font-size: 11px;
+    color: var(--text-muted);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  /* ---------- RESPONSIVE ---------- */
+  @media (max-width: 960px) {
+    .hero { padding: 50px 0 40px; }
+    .hero-grid {
+      grid-template-columns: 1fr;
+      gap: 40px;
+    }
+    h1.hero-title { font-size: 46px; }
+    h2.section-title { font-size: 34px; }
+    .problems-grid { grid-template-columns: 1fr 1fr; }
+    .solutions-grid { grid-template-columns: 1fr 1fr; }
+    .stats-row { grid-template-columns: 1fr; }
+    .founders { grid-template-columns: 1fr; }
+    section.block { padding: 60px 0; }
+    .cta-block { padding: 40px 24px; }
+    .cta-block h3 { font-size: 26px; }
+  }
+  @media (max-width: 600px) {
+    .container { padding: 0 18px; }
+    h1.hero-title { font-size: 36px; }
+    h2.section-title { font-size: 28px; }
+    .lead { font-size: 16px; }
+    .problems-grid { grid-template-columns: 1fr; }
+    .solutions-grid { grid-template-columns: 1fr; }
+    .form-row { grid-template-columns: 1fr; }
+    .form-card { padding: 26px 22px; }
+    .nav-cta { padding: 8px 14px; font-size: 12px; }
+    .nav-brand span { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ============= NAV ============= -->
+<nav>
+  <div class="nav-inner">
+    <div class="nav-brand">
+      <img src="logo.png" alt="VoiceLink">
+      <span>VoiceLink · AI dla Nieruchomości</span>
+    </div>
+    <a href="#kontakt" class="nav-cta">
+      Umów rozmowę
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+    </a>
+  </div>
+</nav>
+
+<!-- ============= HERO ============= -->
+<section class="hero">
+  <div class="container">
+    <div class="hero-grid">
+      <div>
+        <span class="eyebrow accent">Wdrożenie pilotażowe · 2026</span>
+
+        <h1 class="hero-title">
+          <span class="grad-text">AI</span> dla Twojej<br>
+          agencji nieruchomości.
+        </h1>
+
+        <p class="lead">
+          Automatyzujemy obsługę leadów, follow-upy i CRM dla biur nieruchomości.
+          Szukamy partnera do <strong>pierwszego wdrożenia w branży — po kosztach produkcyjnych</strong>.
+        </p>
+
+        <div class="free-badge">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M20 6L9 17l-5-5"/></svg>
+          Wdrożenie pilotażowe po kosztach produkcyjnych — bez marży
+        </div>
+
+        <div class="pills">
+          <div class="pill"><span class="dot"></span>Lead automation</div>
+          <div class="pill green"><span class="dot"></span>Follow-up 24/7</div>
+          <div class="pill purple"><span class="dot"></span>CRM co-pilot</div>
+          <div class="pill orange"><span class="dot"></span>Content AI</div>
+        </div>
+
+        <div style="margin-top: 32px;">
+          <div class="visit-counter" id="visitCounter" title="Liczba odwiedzin tej strony">
+            <span class="counter-dot"></span>
+            <span>Odwiedzin: <strong id="visitCount">—</strong></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- FORM CARD -->
+      <div class="form-card" id="kontakt">
+        <h3>Zostaw kontakt</h3>
+        <p class="subtitle">Odezwiemy się w ciągu 24h z konkretną propozycją wdrożenia.</p>
+
+        <form id="leadForm" autocomplete="on" novalidate>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="firstName">Imię</label>
+              <input type="text" id="firstName" name="firstName" placeholder="Jan" required>
+            </div>
+            <div class="form-group">
+              <label for="lastName">Nazwisko</label>
+              <input type="text" id="lastName" name="lastName" placeholder="Kowalski" required>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="agency">Nazwa agencji</label>
+            <input type="text" id="agency" name="agency" placeholder="Best Estate Sp. z o.o." required>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="phone">Numer telefonu</label>
+              <input type="tel" id="phone" name="phone" placeholder="+48 600 000 000" required>
+            </div>
+            <div class="form-group">
+              <label for="email">Email</label>
+              <input type="email" id="email" name="email" placeholder="jan@agencja.pl" required>
+            </div>
+          </div>
+
+          <button type="submit" class="submit-btn" id="submitBtn">
+            <span class="spinner"></span>
+            <span class="label">Wyślij zgłoszenie</span>
+          </button>
+
+          <div class="form-status" id="formStatus"></div>
+
+          <p class="form-footnote">
+            Klikając „Wyślij" wyrażasz zgodę na kontakt w sprawie wdrożenia.<br>
+            Nie wysyłamy spamu. Twoje dane służą wyłącznie kontaktowi z Tobą.
+          </p>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============= PROBLEM ============= -->
+<section class="block">
+  <div class="container">
+    <span class="eyebrow pink">01 · Problem</span>
+    <h2 class="section-title">
+      To <span class="grad-text-2">kosztuje</span> Twoją agencję<br>pieniądze każdego dnia.
+    </h2>
+    <p class="section-lead">
+      Nie chodzi o brak klientów. Chodzi o to, że leady uciekają, bo nikt ich nie obsłuży
+      wystarczająco szybko i systematycznie.
+    </p>
+
+    <div class="problems-grid">
+      <div class="problem"><div class="ic">1</div><p>Lead pisze o 21:00 — odpowiedź dostaje następnego dnia. Już dzwoni do konkurencji.</p></div>
+      <div class="problem"><div class="ic">2</div><p>Agent zapomina zrobić follow-up po prezentacji. Klient traci zainteresowanie.</p></div>
+      <div class="problem"><div class="ic">3</div><p>CRM jest pusty lub nieaktualny — nikt nie wie, co się dzieje z pipeline'em.</p></div>
+      <div class="problem"><div class="ic">4</div><p>Właściciel nieruchomości nie dostaje aktualizacji i traci zaufanie do biura.</p></div>
+      <div class="problem"><div class="ic">5</div><p>Pisanie opisów, postów i ogłoszeń zabiera godziny, które mogłyby iść na sprzedaż.</p></div>
+      <div class="problem"><div class="ic">6</div><p>Nie wiadomo, który kanał przynosi najlepsze leady — brak danych.</p></div>
+    </div>
+
+    <div class="stats-row">
+      <div class="stat">
+        <div class="v" style="color: var(--pink)">78%</div>
+        <div class="l">klientów kupuje od firmy, która odpowie pierwsza</div>
+      </div>
+      <div class="stat">
+        <div class="v" style="color: var(--orange)">5 min</div>
+        <div class="l">po tym czasie szansa na kontakt z leadem spada 10×</div>
+      </div>
+      <div class="stat">
+        <div class="v" style="color: var(--purple)">44%</div>
+        <div class="l">agentów rezygnuje po 1 próbie kontaktu</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============= SOLUTION ============= -->
+<section class="block">
+  <div class="container">
+    <span class="eyebrow accent">02 · Rozwiązanie</span>
+    <h2 class="section-title">
+      Co <span class="grad-text">możemy zautomatyzować</span><br>w Twojej agencji.
+    </h2>
+    <p class="section-lead">
+      Nie zastępujemy agentów. Budujemy im asystenta AI, który robi za nich powtarzalną,
+      ale kluczową robotę — 24 godziny na dobę, bez przerw.
+    </p>
+
+    <div class="solutions-grid">
+      <div class="solution">
+        <div class="s-ic" style="background: var(--grad-1)">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07 19.5 19.5 0 01-6-6 19.79 19.79 0 01-3.07-8.67A2 2 0 014.11 2h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L8.09 9.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z"/></svg>
+        </div>
+        <h4>AI Recepcjonista 24/7</h4>
+        <p>Natychmiastowa odpowiedź na każde zapytanie — mail, formularz, WhatsApp, Messenger. Kwalifikuje klienta zanim agent wstanie rano.</p>
+      </div>
+      <div class="solution">
+        <div class="s-ic" style="background: var(--grad-2)">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
+        </div>
+        <h4>Automatyczne follow-upy</h4>
+        <p>SMS i mail po prezentacji, powrót do zimnych leadów po 7/14/30 dniach, przypomnienia o dokumentach. Systematycznie, bez wyjątku.</p>
+      </div>
+      <div class="solution">
+        <div class="s-ic" style="background: var(--grad-3)">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><path d="M8 21h8M12 17v4"/></svg>
+        </div>
+        <h4>CRM Co-pilot</h4>
+        <p>Automatyczne uzupełnianie CRM po rozmowie, notatki z calli, klasyfikacja leadów, podpowiedź następnego kroku.</p>
+      </div>
+      <div class="solution">
+        <div class="s-ic" style="background: var(--grad-4)">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+        </div>
+        <h4>AI Content Studio</h4>
+        <p>Opis oferty, post na social media, mail do bazy, scenariusz rolki — w minutę zamiast godziny.</p>
+      </div>
+      <div class="solution">
+        <div class="s-ic" style="background: var(--grad-5)">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8M10 9H8"/></svg>
+        </div>
+        <h4>Raporty dla właścicieli</h4>
+        <p>Co tydzień automatyczny raport: wyświetlenia, leady, prezentacje, feedback, rekomendacja ceny.</p>
+      </div>
+      <div class="solution">
+        <div class="s-ic" style="background: linear-gradient(135deg, #ff9f0a, #30d158)">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+        </div>
+        <h4>Scheduler prezentacji</h4>
+        <p>AI łączy kalendarze, proponuje terminy, wysyła potwierdzenia i przypomnienia SMS. Zero ping-pongu.</p>
+      </div>
+    </div>
+
+    <div class="stats-row" style="margin-top: 40px;">
+      <div class="stat">
+        <div class="v"><span class="grad-text-3">3–5×</span></div>
+        <div class="l">więcej leadów obsłużonych tym samym zespołem</div>
+      </div>
+      <div class="stat">
+        <div class="v"><span class="grad-text">0 zł</span></div>
+        <div class="l">marży — płacisz wyłącznie koszty produkcyjne</div>
+      </div>
+      <div class="stat">
+        <div class="v"><span class="grad-text-2">30 dni</span></div>
+        <div class="l">do pierwszych mierzalnych wyników</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============= CTA + FOUNDERS ============= -->
+<section class="block">
+  <div class="container">
+    <div class="cta-block">
+      <h3>Porozmawiajmy <span class="grad-text">15 minut</span>.</h3>
+      <p>
+        Wystarczy krótka rozmowa, żebyśmy zrozumieli Wasze procesy i zaproponowali
+        konkretny punkt startowy. Bez zobowiązań, bez długich umów.
+      </p>
+      <a href="#kontakt" class="cta-link">
+        Wypełnij formularz
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+      </a>
+    </div>
+
+    <div class="founders">
+      <div class="founder-card">
+        <div class="avatar"><img src="karol.png" alt="Karol Kulis"></div>
+        <div>
+          <div class="name">Karol Kulis</div>
+          <div class="role">Co-founder</div>
+          <div class="contact">
+            603-076-043<br>
+            <a href="mailto:karol.kulis@voicelink.pl">karol.kulis@voicelink.pl</a>
+          </div>
+        </div>
+      </div>
+      <div class="founder-card">
+        <div class="avatar"><img src="jan.png" alt="Jan Zieliński"></div>
+        <div>
+          <div class="name">Jan Zieliński</div>
+          <div class="role">Co-founder</div>
+          <div class="contact">
+            735-087-025<br>
+            <a href="mailto:jan.zielinski@voicelink.pl">jan.zielinski@voicelink.pl</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============= FOOTER ============= -->
+<footer>
+  <div class="container">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <img src="logo.png" alt="VoiceLink">
+        <span>VoiceLink · AI dla agencji nieruchomości</span>
+      </div>
+      <div class="footer-copy">© 2026 VoiceLink · Wszystkie prawa zastrzeżone</div>
+    </div>
+  </div>
+</footer>
+
+<!-- ============= SCRIPTS ============= -->
+<script>
+  // ============ EMAILJS CONFIG ============
+  // UZUPEŁNIJ swój Service ID z panelu EmailJS (Dashboard → Email Services)
+  const EMAILJS_SERVICE_ID  = "service_w7yn8pc"; // <— WPISZ TUTAJ SWÓJ SERVICE ID
+  const EMAILJS_TEMPLATE_ID = "template_wf4wipc";
+  const EMAILJS_PUBLIC_KEY  = "HGEiMxeVnjuWFS63t";
+
+  // Init EmailJS
+  emailjs.init({ publicKey: EMAILJS_PUBLIC_KEY });
+
+  // ============ VISITOR COUNTER (abacus.jasoncameron.dev) ============
+  // Darmowe, bez rejestracji. Wartość trzymana po stronie serwisu.
+  const COUNTER_NAMESPACE = "voicelink-nieruchomosci";
+  const COUNTER_KEY = "landing-2026";
+
+  (async function initCounter() {
+    const el = document.getElementById("visitCount");
+    try {
+      // Hituj raz na sesję (nie zawyżamy licznika przy każdym odświeżeniu)
+      const alreadyCounted = sessionStorage.getItem("vl_visited");
+      const endpoint = alreadyCounted
+        ? `https://abacus.jasoncameron.dev/get/${COUNTER_NAMESPACE}/${COUNTER_KEY}`
+        : `https://abacus.jasoncameron.dev/hit/${COUNTER_NAMESPACE}/${COUNTER_KEY}`;
+
+      const res = await fetch(endpoint);
+      if (!res.ok) throw new Error("counter error");
+      const data = await res.json();
+      el.textContent = (data.value ?? 0).toLocaleString("pl-PL");
+
+      if (!alreadyCounted) sessionStorage.setItem("vl_visited", "1");
+    } catch (e) {
+      // fallback — lokalny licznik (per-przeglądarka)
+      let local = parseInt(localStorage.getItem("vl_local_count") || "0", 10);
+      if (!sessionStorage.getItem("vl_visited")) {
+        local += 1;
+        localStorage.setItem("vl_local_count", String(local));
+        sessionStorage.setItem("vl_visited", "1");
+      }
+      el.textContent = local.toLocaleString("pl-PL");
+    }
+  })();
+
+  // ============ FORM HANDLER ============
+  const form = document.getElementById("leadForm");
+  const btn = document.getElementById("submitBtn");
+  const status = document.getElementById("formStatus");
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    status.className = "form-status";
+    status.textContent = "";
+
+    // Walidacja
+    if (!form.checkValidity()) {
+      status.className = "form-status error";
+      status.textContent = "Uzupełnij wszystkie pola formularza.";
+      return;
+    }
+
+    const data = {
+      first_name: form.firstName.value.trim(),
+      last_name:  form.lastName.value.trim(),
+      full_name:  `${form.firstName.value.trim()} ${form.lastName.value.trim()}`,
+      agency:     form.agency.value.trim(),
+      phone:      form.phone.value.trim(),
+      email:      form.email.value.trim(),
+      submitted_at: new Date().toLocaleString("pl-PL", {
+        dateStyle: "full",
+        timeStyle: "short"
+      }),
+      page_url: window.location.href
+    };
+
+    btn.disabled = true;
+    btn.classList.add("loading");
+
+    try {
+      await emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, data);
+      status.className = "form-status success";
+      status.innerHTML = "Dziękujemy! Odezwiemy się w ciągu 24h. <br>Tymczasem możesz zadzwonić: 603-076-043.";
+      form.reset();
+    } catch (err) {
+      console.error("EmailJS error:", err);
+      status.className = "form-status error";
+      status.textContent = "Nie udało się wysłać wiadomości. Spróbuj ponownie lub napisz: karol.kulis@voicelink.pl";
+    } finally {
+      btn.disabled = false;
+      btn.classList.remove("loading");
+    }
+  });
+</script>
+
+</body>
+</html>
